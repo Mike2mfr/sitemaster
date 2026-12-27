@@ -11,7 +11,7 @@ Application Android de suivi de chantier : avancement pondéré et planning, pla
 Il faut le SDK Android (platform 34, build-tools 34) et Java 17.
 
 ```
-cp web/index.html android/assets/index.html
+mkdir -p android/assets && cp web/index.html android/assets/index.html
 ./build_apk.sh android /chemin/vers/cle.jks MOT_DE_PASSE sitemaster.apk
 ```
 

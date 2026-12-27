@@ -25,7 +25,7 @@ jobs:
         env:
           KEYSTORE_PASS: ${{ secrets.KEYSTORE_PASS }}
         run: |
-          cp web/index.html android/assets/index.html
+          mkdir -p android/assets && cp web/index.html android/assets/index.html
           ANDROID_BT=$ANDROID_HOME/build-tools/34.0.0 ANDROID_JAR=$ANDROID_HOME/platforms/android-34/android.jar \
             ./build_apk.sh android "$PWD/key.jks" "${KEYSTORE_PASS:-test1234}" "$PWD/SiteMaster.apk"
       - uses: actions/upload-artifact@v4
