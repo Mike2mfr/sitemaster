@@ -1,0 +1,34 @@
+name: Fabriquer l'APK
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Outils Android
+        run: |
+          yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "platforms;android-34" "build-tools;34.0.0" > /dev/null
+      - name: Clé de signature
+        env:
+          KEYSTORE_B64: ${{ secrets.KEYSTORE_B64 }}
+        run: |
+          if [ -n "$KEYSTORE_B64" ]; then echo "$KEYSTORE_B64" | base64 -d > key.jks; echo "Clé officielle utilisée"
+          else keytool -genkeypair -keystore key.jks -storepass test1234 -keypass test1234 -alias test -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Test"; echo "::warning::Pas de secret KEYSTORE_B64 : APK de test, il ne s'installera pas par-dessus l'app officielle"; fi
+      - name: Fabriquer
+        env:
+          KEYSTORE_PASS: ${{ secrets.KEYSTORE_PASS }}
+        run: |
+          cp web/index.html android/assets/index.html
+          ANDROID_BT=$ANDROID_HOME/build-tools/34.0.0 ANDROID_JAR=$ANDROID_HOME/platforms/android-34/android.jar \
+            ./build_apk.sh android "$PWD/key.jks" "${KEYSTORE_PASS:-test1234}" "$PWD/SiteMaster.apk"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SiteMaster-apk
+          path: SiteMaster.apk

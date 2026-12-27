@@ -17,3 +17,13 @@ cp web/index.html android/assets/index.html
 
 La clé de signature (`.jks`) n'est **pas** dans ce dépôt. Gardez-la en lieu sûr :
 sans elle, on ne peut plus publier de mise à jour qui s'installe par-dessus l'app existante.
+
+## Fabrication automatique sur GitHub
+À chaque modification sur la branche `main`, GitHub fabrique l'APK : onglet **Actions** → dernière exécution → **SiteMaster-apk**.
+
+Pour que cet APK soit signé avec la clé officielle (et s'installe par-dessus l'app existante), ajoutez deux secrets dans
+**Settings → Secrets and variables → Actions** :
+- `KEYSTORE_B64` : le fichier `.jks` encodé en base64 (sur Mac : `base64 -i SiteMaster-cle-signature.jks | pbcopy`)
+- `KEYSTORE_PASS` : le mot de passe de la clé
+
+Sans ces secrets, l'APK fabriqué est un APK de test.
